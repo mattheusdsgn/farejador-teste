@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farejador – Rastreamento Veicular</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #1e2437;
+  --navy-dark: #151a28;
+  --navy-deeper: #0e1119;
+  --red: #e8374a;
+  --red-dark: #c42d3e;
+  --white: #f4f4f6;
+  --muted: #8a909e;
+  --border: rgba(255,255,255,0.07);
+  --card-bg: rgba(255,255,255,0.04);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--navy-deeper);
+  color: var(--white);
+  font-family: 'Barlow', sans-serif;
+  font-weight: 400;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 6%;
+  background: rgba(14,17,25,0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { display: flex; align-items: center; gap: 12px; }
+.nav-logo svg { width: 36px; height: 36px; }
+.nav-brand { font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; }
+.nav-brand span { color: var(--red); }
+.nav-cta {
+  background: var(--red); color: #fff;
+  border: none; border-radius: 4px;
+  padding: 10px 22px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.95rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  cursor: pointer; text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+}
+.nav-cta:hover { background: var(--red-dark); transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 120px 6% 80px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 60% at 80% 50%, rgba(232,55,74,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 80% at 10% 80%, rgba(30,36,55,0.8) 0%, transparent 60%);
+}
+.hero-grid {
+  position: absolute; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+.hero-content { position: relative; z-index: 1; max-width: 680px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(232,55,74,0.15); border: 1px solid rgba(232,55,74,0.3);
+  border-radius: 3px; padding: 6px 14px;
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--red);
+  margin-bottom: 28px;
+  animation: fadeUp 0.7s ease both;
+}
+.hero-badge::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.hero h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 900; line-height: 0.95;
+  text-transform: uppercase; letter-spacing: -1px;
+  animation: fadeUp 0.7s 0.1s ease both;
+}
+.hero h1 em { color: var(--red); font-style: normal; display: block; }
+.hero p {
+  font-size: clamp(1rem, 2vw, 1.15rem); font-weight: 300; color: #aab0c0; line-height: 1.7;
+  margin: 24px 0 40px; max-width: 520px;
+  animation: fadeUp 0.7s 0.2s ease both;
+}
+.hero-actions {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  animation: fadeUp 0.7s 0.3s ease both;
+}
+.btn-primary {
+  background: var(--red); color: #fff; border: none; border-radius: 4px;
+  padding: 15px 32px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; text-decoration: none;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 8px 24px rgba(232,55,74,0.35);
+}
+.btn-primary:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(232,55,74,0.45); }
+.btn-outline {
+  background: transparent; color: var(--white);
+  border: 1.5px solid rgba(255,255,255,0.25); border-radius: 4px;
+  padding: 15px 32px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; text-decoration: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.06); }
+
+.hero-stats {
+  display: flex; gap: 40px; margin-top: 60px; padding-top: 40px;
+  border-top: 1px solid var(--border);
+  animation: fadeUp 0.7s 0.4s ease both;
+}
+.stat-item { }
+.stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 2.2rem; font-weight: 900; color: var(--white); line-height: 1; }
+.stat-num span { color: var(--red); }
+.stat-label { font-size: 0.78rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+/* ── SECTIONS COMMON ── */
+section { padding: 100px 6%; }
+.section-tag {
+  display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--red);
+  border-left: 3px solid var(--red); padding-left: 10px;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem); font-weight: 900;
+  text-transform: uppercase; letter-spacing: -0.5px; line-height: 1.05;
+}
+.section-title em { color: var(--red); font-style: normal; }
+.section-sub { color: var(--muted); font-size: 1rem; font-weight: 300; line-height: 1.7; margin-top: 14px; max-width: 560px; }
+
+/* ── BENEFITS ── */
+.benefits { background: var(--navy-dark); }
+.benefits-header { text-align: center; margin-bottom: 60px; }
+.benefits-header .section-sub { margin: 14px auto 0; }
+.benefits-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;
+}
+.benefit-card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 32px 28px;
+  transition: border-color 0.2s, transform 0.2s;
+  position: relative; overflow: hidden;
+}
+.benefit-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--red), transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+.benefit-card:hover { border-color: rgba(232,55,74,0.3); transform: translateY(-4px); }
+.benefit-card:hover::before { opacity: 1; }
+.benefit-icon {
+  width: 48px; height: 48px; border-radius: 6px;
+  background: rgba(232,55,74,0.12); border: 1px solid rgba(232,55,74,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; margin-bottom: 20px;
+}
+.benefit-card h3 {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem;
+  font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+}
+.benefit-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; font-weight: 300; }
+
+/* ── HOW IT WORKS ── */
+.how { background: var(--navy-deeper); }
+.how-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+.how-steps { display: flex; flex-direction: column; gap: 0; }
+.step {
+  display: flex; gap: 20px; padding: 28px 0;
+  border-bottom: 1px solid var(--border); position: relative;
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 3rem; font-weight: 900;
+  color: rgba(232,55,74,0.18); line-height: 1; min-width: 56px;
+  transition: color 0.2s;
+}
+.step:hover .step-num { color: var(--red); }
+.step-body h4 {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+}
+.step-body p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; font-weight: 300; }
+.how-visual {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 40px; text-align: center; position: relative; overflow: hidden;
+}
+.how-visual::after {
+  content: ''; position: absolute;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,55,74,0.2) 0%, transparent 70%);
+  bottom: -60px; right: -60px;
+}
+.map-mock {
+  background: rgba(30,36,55,0.8); border-radius: 8px; padding: 30px;
+  font-family: 'Barlow Condensed', sans-serif;
+}
+.map-mock .map-label { font-size: 0.7rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 20px; }
+.map-dot-wrap { position: relative; width: 100%; height: 180px; }
+.map-line {
+  position: absolute; top: 50%; left: 10%; right: 10%;
+  height: 2px; background: linear-gradient(90deg, var(--red), rgba(232,55,74,0.2));
+  transform: translateY(-50%);
+}
+.map-dot {
+  position: absolute; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--red); border: 2px solid #fff;
+  top: 50%; transform: translateY(-50%);
+  box-shadow: 0 0 0 6px rgba(232,55,74,0.2);
+  animation: dotPulse 2s infinite;
+}
+.map-dot.d1 { left: 10%; }
+.map-dot.d2 { left: 45%; animation-delay: 0.5s; }
+.map-dot.d3 { right: 10%; animation-delay: 1s; }
+@keyframes dotPulse { 0%,100%{ box-shadow: 0 0 0 6px rgba(232,55,74,0.2); } 50%{ box-shadow: 0 0 0 14px rgba(232,55,74,0.05); } }
+.map-info { margin-top: 20px; font-size: 0.85rem; color: var(--muted); }
+.map-info strong { color: var(--red); font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; }
+
+/* ── PRICING ── */
+.pricing { background: var(--navy-dark); }
+.pricing-header { text-align: center; margin-bottom: 60px; }
+.pricing-header .section-sub { margin: 14px auto 0; }
+.plans-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;
+  max-width: 1000px; margin: 0 auto;
+}
+.plan-card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 36px 30px; position: relative; transition: transform 0.2s;
+}
+.plan-card:hover { transform: translateY(-6px); }
+.plan-card.featured {
+  border-color: var(--red);
+  background: linear-gradient(135deg, rgba(232,55,74,0.08) 0%, rgba(30,36,55,0.5) 100%);
+}
+.plan-badge {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: var(--red); color: #fff;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; font-weight: 800;
+  letter-spacing: 2px; text-transform: uppercase; padding: 4px 16px; border-radius: 3px;
+}
+.plan-name {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 800;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
+}
+.plan-price {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 3rem; font-weight: 900; line-height: 1;
+  margin-bottom: 4px;
+}
+.plan-price sup { font-size: 1.2rem; vertical-align: top; margin-top: 10px; display: inline-block; color: var(--muted); }
+.plan-price span { font-size: 0.9rem; color: var(--muted); font-weight: 400; }
+.plan-period { font-size: 0.8rem; color: var(--muted); margin-bottom: 28px; }
+.plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+.plan-features li { font-size: 0.9rem; color: #aab0c0; display: flex; align-items: center; gap: 10px; }
+.plan-features li::before { content: '✓'; color: var(--red); font-weight: 700; font-size: 0.85rem; }
+.plan-btn {
+  width: 100%; padding: 13px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 0.95rem; font-weight: 800;
+  letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; border-radius: 4px;
+  transition: all 0.2s;
+}
+.plan-btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,0.2); color: var(--white); }
+.plan-btn-outline:hover { border-color: var(--red); color: var(--red); }
+.plan-btn-solid { background: var(--red); border: none; color: #fff; box-shadow: 0 6px 20px rgba(232,55,74,0.35); }
+.plan-btn-solid:hover { background: var(--red-dark); }
+
+/* ── LEAD FORM ── */
+.lead-section {
+  background: var(--navy-deeper);
+  position: relative; overflow: hidden;
+}
+.lead-section::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 70% at 50% 100%, rgba(232,55,74,0.08) 0%, transparent 70%);
+}
+.lead-inner {
+  position: relative; max-width: 680px; margin: 0 auto; text-align: center;
+}
+.lead-inner .section-title { font-size: clamp(2rem, 4vw, 2.8rem); }
+.lead-form {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 44px 40px; margin-top: 44px; text-align: left;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.form-group label { font-size: 0.75rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+.form-group input, .form-group select {
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  border-radius: 5px; padding: 13px 16px;
+  color: var(--white); font-family: 'Barlow', sans-serif; font-size: 0.95rem;
+  outline: none; transition: border-color 0.2s;
+}
+.form-group input::placeholder { color: var(--muted); }
+.form-group input:focus, .form-group select:focus { border-color: var(--red); }
+.form-group select { cursor: pointer; }
+.form-group select option { background: var(--navy-dark); }
+.form-submit {
+  width: 100%; margin-top: 8px; padding: 16px;
+  background: var(--red); color: #fff; border: none; border-radius: 5px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 800;
+  letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 8px 24px rgba(232,55,74,0.35);
+}
+.form-submit:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(232,55,74,0.45); }
+.form-note { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 14px; }
+.form-note a { color: var(--muted); text-decoration: underline; }
+
+.success-msg {
+  display: none; background: rgba(76,175,125,0.1); border: 1px solid rgba(76,175,125,0.3);
+  border-radius: 8px; padding: 24px; text-align: center; margin-top: 20px;
+}
+.success-msg.show { display: block; }
+.success-msg h4 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 900; text-transform: uppercase; color: #4caf7d; margin-bottom: 6px; }
+.success-msg p { font-size: 0.9rem; color: var(--muted); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--navy-dark); border-top: 1px solid var(--border);
+  padding: 40px 6%; text-align: center;
+}
+.footer-logo {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 900;
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;
+}
+.footer-logo span { color: var(--red); }
+footer p { font-size: 0.82rem; color: var(--muted); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .how-inner { grid-template-columns: 1fr; gap: 40px; }
+  .form-row { grid-template-columns: 1fr; }
+  .lead-form { padding: 28px 20px; }
+  .hero-stats { gap: 24px; }
+  nav { padding: 14px 5%; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <!-- SVG shield + dog simplified from logo colors -->
+    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 2L4 8v10c0 8.5 6 16 14 18 8-2 14-9.5 14-18V8L18 2z" fill="#e8374a" opacity="0.9"/>
+      <path d="M18 6L8 11v8c0 6.5 4.5 12.5 10 14 5.5-1.5 10-7.5 10-14v-8L18 6z" fill="#1e2437"/>
+      <circle cx="14" cy="14" r="1.5" fill="#e8374a"/>
+      <path d="M13 17c1-1.5 3-2.5 5-2 2 .5 3.5 2 4 4" stroke="#f4f4f6" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <div class="nav-brand">Farejador <span>.</span></div>
+  </div>
+  <a href="#contato" class="nav-cta">Quero Rastrear</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Rastreamento em Tempo Real</div>
+    <h1>
+      Seu Veículo<br>
+      <em>Sempre</em>
+      Protegido.
+    </h1>
+    <p>Tecnologia de rastreamento veicular de ponta, monitoramento 24h e recuperação rápida. Segurança que você sente — onde quer que esteja.</p>
+    <div class="hero-actions">
+      <a href="#contato" class="btn-primary">Solicitar Proposta</a>
+      <a href="#como-funciona" class="btn-outline">Como Funciona</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">98<span>%</span></div>
+        <div class="stat-label">Taxa de Recuperação</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">24<span>h</span></div>
+        <div class="stat-label">Monitoramento</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">+5<span>k</span></div>
+        <div class="stat-label">Veículos Protegidos</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="benefits" id="beneficios">
+  <div class="benefits-header reveal">
+    <div class="section-tag">Benefícios</div>
+    <h2 class="section-title">Por que escolher a <em>Farejador?</em></h2>
+    <p class="section-sub">Combinamos tecnologia avançada, atendimento ágil e anos de experiência para proteger o que é seu.</p>
+  </div>
+  <div class="benefits-grid">
+    <div class="benefit-card reveal">
+      <div class="benefit-icon">📍</div>
+      <h3>Localização em Tempo Real</h3>
+      <p>Acompanhe a posição exata do seu veículo a qualquer momento, direto pelo aplicativo no seu celular.</p>
+    </div>
+    <div class="benefit-card reveal">
+      <div class="benefit-icon">🚨</div>
+      <h3>Alertas Instantâneos</h3>
+      <p>Receba notificações imediatas de movimentação suspeita, saída de cerca virtual e ignição não autorizada.</p>
+    </div>
+    <div class="benefit-card reveal">
+      <div class="benefit-icon">🛡️</div>
+      <h3>Bloqueio Remoto</h3>
+      <p>Em caso de roubo, bloqueie o veículo remotamente com um toque — rápido, seguro e eficaz.</p>
+    </div>
+    <div class="benefit-card reveal">
+      <div class="benefit-icon">📊</div>
+      <h3>Histórico de Rotas</h3>
+      <p>Visualize todos os trajetos percorridos com data, hora e velocidade. Ideal para frotas e gestão de equipes.</p>
+    </div>
+    <div class="benefit-card reveal">
+      <div class="benefit-icon">🔧</div>
+      <h3>Instalação Profissional</h3>
+      <p>Técnicos especializados realizam a instalação de forma discreta e sem danos ao seu veículo.</p>
+    </div>
+    <div class="benefit-card reveal">
+      <div class="benefit-icon">💬</div>
+      <h3>Suporte 24/7</h3>
+      <p>Nossa central de monitoramento está disponível todos os dias, a qualquer hora, para te atender.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="como-funciona">
+  <div class="how-inner">
+    <div>
+      <div class="section-tag reveal">Como Funciona</div>
+      <h2 class="section-title reveal">Do contrato à <em>proteção</em> em horas.</h2>
+      <div class="how-steps">
+        <div class="step reveal">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <h4>Escolha seu Plano</h4>
+            <p>Selecione o plano ideal para sua necessidade — veículo pessoal, frota pequena ou corporativa.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <h4>Instalação Discreta</h4>
+            <p>Nosso técnico agenda a instalação do rastreador no local e hora que for melhor para você.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <h4>Ative o App</h4>
+            <p>Acesse a plataforma pelo celular ou computador e comece a monitorar em tempo real.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">04</div>
+          <div class="step-body">
+            <h4>Fique Tranquilo</h4>
+            <p>Nossa central monitora 24h. Se algo acontecer, agimos imediatamente ao seu lado.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="how-visual reveal">
+      <div class="map-mock">
+        <div class="map-label">Rastreamento ao vivo</div>
+        <div class="map-dot-wrap">
+          <div class="map-line"></div>
+          <div class="map-dot d1"></div>
+          <div class="map-dot d2"></div>
+          <div class="map-dot d3"></div>
+        </div>
+        <div class="map-info">
+          Velocidade atual: <strong>62 km/h</strong><br>
+          Status: <strong style="color:#4caf7d">● Online</strong>
+        </div>
+      </div>
+      <p style="margin-top:20px;font-size:0.82rem;color:var(--muted);">Visualização ilustrativa da plataforma</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="planos">
+  <div class="pricing-header reveal">
+    <div class="section-tag">Planos</div>
+    <h2 class="section-title">Proteção para <em>todo perfil.</em></h2>
+    <p class="section-sub">Planos transparentes, sem taxas escondidas. Escolha o que melhor se adapta à sua realidade.</p>
+  </div>
+  <div class="plans-grid">
+    <div class="plan-card reveal">
+      <div class="plan-name">Essencial</div>
+      <div class="plan-price"><sup>R$</sup>59<span>/mês</span></div>
+      <div class="plan-period">+ instalação de R$150 (única vez)</div>
+      <ul class="plan-features">
+        <li>Rastreamento em tempo real</li>
+        <li>Aplicativo para celular</li>
+        <li>Histórico de 30 dias</li>
+        <li>Alertas por push</li>
+        <li>Suporte via WhatsApp</li>
+      </ul>
+      <button class="plan-btn plan-btn-outline" onclick="document.getElementById('contato').scrollIntoView({behavior:'smooth'})">Contratar</button>
+    </div>
+    <div class="plan-card featured reveal">
+      <div class="plan-badge">Mais Popular</div>
+      <div class="plan-name">Proteção Total</div>
+      <div class="plan-price"><sup>R$</sup>89<span>/mês</span></div>
+      <div class="plan-period">+ instalação de R$150 (única vez)</div>
+      <ul class="plan-features">
+        <li>Tudo do Essencial</li>
+        <li>Bloqueio remoto</li>
+        <li>Cerca virtual</li>
+        <li>Histórico de 90 dias</li>
+        <li>Central 24h dedicada</li>
+        <li>Relatórios de uso</li>
+      </ul>
+      <button class="plan-btn plan-btn-solid" onclick="document.getElementById('contato').scrollIntoView({behavior:'smooth'})">Contratar Agora</button>
+    </div>
+    <div class="plan-card reveal">
+      <div class="plan-name">Frota</div>
+      <div class="plan-price"><sup></sup>Sob<span> consulta</span></div>
+      <div class="plan-period">Para 5 ou mais veículos</div>
+      <ul class="plan-features">
+        <li>Tudo do Proteção Total</li>
+        <li>Painel de gestão de frota</li>
+        <li>Relatórios gerenciais</li>
+        <li>Preço por volume</li>
+        <li>Gerente de conta dedicado</li>
+        <li>Integração com sistemas</li>
+      </ul>
+      <button class="plan-btn plan-btn-outline" onclick="document.getElementById('contato').scrollIntoView({behavior:'smooth'})">Falar com Consultor</button>
+    </div>
+  </div>
+</section>
+
+<!-- LEAD FORM -->
+<section class="lead-section" id="contato">
+  <div class="lead-inner">
+    <div class="section-tag" style="margin:0 auto 16px;display:table">Contato</div>
+    <h2 class="section-title reveal">Proteja seu veículo <em>hoje mesmo.</em></h2>
+    <p class="section-sub reveal" style="margin:14px auto 0">Preencha o formulário e um de nossos consultores entrará em contato em até 2 horas úteis.</p>
+
+    <div class="lead-form reveal">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nome completo</label>
+          <input type="text" id="f-nome" placeholder="João Silva">
+        </div>
+        <div class="form-group">
+          <label>Data de solicitação</label>
+          <input type="date" id="f-data">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>WhatsApp</label>
+          <input type="tel" id="f-tel" placeholder="(44) 99999-9999">
+        </div>
+        <div class="form-group">
+          <label>Cidade / UF</label>
+          <select id="f-cidade">
+            <option value="">Selecione sua cidade...</option>
+            <option>São Paulo / SP</option>
+            <option>Apucarana / PR</option>
+            <option>Joinville / SC</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="f-email" placeholder="joao@email.com">
+      </div>
+      <div class="form-group">
+        <label>Plano de interesse</label>
+        <select id="f-plano">
+          <option value="">Selecione um plano...</option>
+          <option>Essencial – R$ 49,90/mês</option>
+          <option>Rastreador Plus – R$ 79,90/mês</option>
+          <option>Proteção Total – R$ 89,90/mês ⭐ Mais Popular</option>
+          <option>Frotas – Sob Consulta</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quantidade de veículos</label>
+        <select id="f-qtd"></select>
+      </div>
+      <button class="form-submit" onclick="submitForm()">Quero ser contatado agora →</button>
+      <p class="form-note">🔒 Seus dados estão seguros. Não enviamos spam.</p>
+    </div>
+
+    <div class="success-msg" id="success-msg">
+      <h4>✓ Recebemos seu contato!</h4>
+      <p>Em breve um consultor Farejador entrará em contato pelo WhatsApp informado. Fique atento!</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Farejador <span>Rastreamento Veicular</span></div>
+  <p>© 2025 Farejador. Todos os direitos reservados.</p>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Form submit → Google Sheets
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwmTdVHaFrZdcKrVjrvTz9CVQr5R4YK1QV3iJ33nF6NX0vBAv0l12h9sIt85H729sD0/exec';
+
+// Populate veículos select 1-50 + 50+
+(function() {
+  const sel = document.getElementById('f-qtd');
+  const opt0 = document.createElement('option');
+  opt0.value = ''; opt0.textContent = 'Selecione...';
+  sel.appendChild(opt0);
+  for (let i = 1; i <= 50; i++) {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = i + (i === 1 ? ' veículo' : ' veículos');
+    sel.appendChild(o);
+  }
+  const oPlus = document.createElement('option');
+  oPlus.value = '+50'; oPlus.textContent = '+50 veículos';
+  sel.appendChild(oPlus);
+})();
+
+// Set today as default date
+document.getElementById('f-data').valueAsDate = new Date();
+
+async function submitForm() {
+  const nome   = document.getElementById('f-nome').value.trim();
+  const data   = document.getElementById('f-data').value;
+  const tel    = document.getElementById('f-tel').value.trim();
+  const cidade = document.getElementById('f-cidade').value;
+  const email  = document.getElementById('f-email').value.trim();
+  const plano  = document.getElementById('f-plano').value;
+  const qtd    = document.getElementById('f-qtd').value;
+
+  if (!nome || !tel || !email) {
+    alert('Por favor, preencha nome, WhatsApp e e-mail.');
+    return;
+  }
+
+  const btn = document.querySelector('.form-submit');
+  btn.textContent = 'Enviando...';
+  btn.disabled = true;
+
+  try {
+    await fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome, data, tel, cidade, email, plano, qtd })
+    });
+  } catch (err) {
+    console.warn('Erro ao enviar:', err);
+  }
+
+  document.querySelector('.lead-form').style.display = 'none';
+  document.getElementById('success-msg').classList.add('show');
+}
+
+// Smooth scroll for anchors
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
